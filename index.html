@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEUS FAVORITOS - Versão 1 -->
+<!-- MEUS FAVORITOS - Versão 2 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -34,10 +34,22 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
+  /* CONTÊINER (caixa branca no centro) */
   .tela {
-    max-width: 480px;
-    margin: 0 auto;
-    padding: 20px 16px;
+    /* LARGURA MÁXIMA DA CAIXA - troque o número abaixo */
+    max-width: 520px;
+    margin: 32px auto;
+    padding: 24px 20px;
+    background: var(--cartao);
+    /* CANTOS ARREDONDADOS - troque o número abaixo */
+    border-radius: 20px;
+    /* SOMBRA DA CAIXA - troque os valores abaixo */
+    box-shadow: 0 10px 30px rgba(31, 41, 55, .10);
+  }
+
+  /* Em telas pequenas, deixa uma margem nas laterais */
+  @media (max-width: 560px) {
+    .tela { margin: 12px; }
   }
 
   /* Linha do título com o botão à direita */
@@ -72,11 +84,9 @@
     align-items: center;
     gap: 10px;
     background: var(--cartao);
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    margin-bottom: 8px;
+    border-bottom: 1px solid var(--borda);
     min-height: 56px;
-    padding: 6px 12px;
+    padding: 6px 4px;
   }
 
   .numero {
@@ -107,7 +117,7 @@
   }
 
   li.movendo {
-    border-color: var(--azul);
+    border-bottom-color: var(--azul);
     box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
   }
 
@@ -155,6 +165,30 @@
 
   .acao.excluir { color: var(--vermelho); }
 
+  /* Área dos botões Exportar e Importar */
+  .backup {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .backup button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
+    background: var(--cartao);
+    color: var(--azul);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .aviso {
+    color: var(--suave);
+    text-align: center;
+    margin-top: 10px;
+  }
+
   .erro {
     color: var(--vermelho);
     margin-bottom: 8px;
@@ -192,6 +226,14 @@
     </form>
 
     <ul id="listaEditar"></ul>
+
+    <!-- BACKUP: Exportar salva o arquivo, Importar traz a lista de volta -->
+    <div class="backup">
+      <button type="button" id="btnExportar">Exportar</button>
+      <button type="button" id="btnImportar">Importar</button>
+    </div>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden>
+    <p class="aviso" id="aviso" role="status"></p>
   </section>
 
 <!-- ==================== SCRIPT (funcionamento) ==================== -->
@@ -199,6 +241,9 @@
   // Nome usado para guardar os favoritos no aparelho.
   // Não mude nas próximas versões, para não perder a lista.
   const CHAVE = "meusFavoritos";
+
+  // NOME DO ARQUIVO DE BACKUP - troque o nome abaixo
+  const ARQUIVO_BACKUP = "data_Meus_favoritos_backup.json";
 
   // Atalho para pegar um elemento pelo id
   const $ = (id) => document.getElementById(id);
@@ -371,11 +416,53 @@
     $("painel").hidden = !abrir;
     $("telaPrincipal").hidden = abrir;
     limparFormulario();
+    $("aviso").textContent = "";
     scrollTo(0, 0);
   }
 
   $("btnMais").onclick = () => abrirPainel(true);
   $("btnFechar").onclick = () => abrirPainel(false);
+
+  // ---------- EXPORTAR (salvar o backup) ----------
+  $("btnExportar").onclick = () => {
+    const dados = new Blob([JSON.stringify(sites, null, 2)],
+                           { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(dados);
+    link.download = ARQUIVO_BACKUP;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    $("aviso").textContent = "Backup enviado para download.";
+  };
+
+  // ---------- IMPORTAR (a lista do arquivo substitui a atual) ----------
+  $("btnImportar").onclick = () => $("arquivo").click();
+
+  $("arquivo").onchange = async () => {
+    const arquivo = $("arquivo").files[0];
+    if (!arquivo) return;
+    try {
+      const dados = JSON.parse(await arquivo.text());
+      // Confere cada item antes de aceitar
+      const novos = dados.map((d) => {
+        const nome = String(d.nome || "").trim();
+        const url = arrumarUrl(String(d.url || ""));
+        if (!nome || !url) throw new Error("item inválido");
+        return { nome, url };
+      });
+      sites = novos;
+      limparFormulario();
+      salvar();
+      desenhar();
+      $("aviso").textContent = "Lista importada.";
+    } catch (e) {
+      $("aviso").textContent = "Arquivo inválido. Escolha um backup deste app.";
+    }
+    // Permite escolher o mesmo arquivo outra vez
+    $("arquivo").value = "";
+  };
 
   // Mostra a lista ao abrir o app
   desenhar();
