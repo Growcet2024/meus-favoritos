@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!-- MEUS FAVORITOS - Versão 1 -->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus Favoritos</title>
+
+<!-- ==================== STYLE (visual) ==================== -->
+<style>
+  :root {
+    /* COR DO FUNDO DA TELA - troque o código abaixo */
+    --fundo: #F4F6FA;
+    /* COR DOS CARTÕES E DO PAINEL - troque o código abaixo */
+    --cartao: #FFFFFF;
+    /* COR DO TÍTULO, DO +, DOS NÚMEROS E BOTÕES - troque o código abaixo */
+    --azul: #2563EB;
+    /* COR DOS NOMES DOS SITES - troque o código abaixo */
+    --texto: #1F2937;
+    /* COR DOS TEXTOS DE APOIO - troque o código abaixo */
+    --suave: #6B7280;
+    /* COR DAS BORDAS - troque o código abaixo */
+    --borda: #E2E8F0;
+    /* COR DO BOTÃO EXCLUIR - troque o código abaixo */
+    --vermelho: #DC2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+
+  body {
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .tela {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  /* Linha do título com o botão à direita */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  h1, h2 { color: var(--azul); }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.3rem; }
+
+  /* Botão + e botão de fechar */
+  .btn-topo {
+    background: none;
+    border: 0;
+    color: var(--azul);
+    font-size: 2.2rem;
+    line-height: 1;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+
+  ul { list-style: none; }
+
+  /* Cada site da lista */
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    min-height: 56px;
+    padding: 6px 12px;
+  }
+
+  .numero {
+    color: var(--azul);
+    font-weight: 700;
+    min-width: 24px;
+  }
+
+  /* Nome do site */
+  .nome {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--texto);
+    text-decoration: none;
+    padding: 10px 0;
+    font-size: 1.05rem;
+  }
+
+  /* Ícone de arrastar */
+  .arrastar {
+    color: var(--suave);
+    font-size: 1.5rem;
+    padding: 8px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  li.movendo {
+    border-color: var(--azul);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .25);
+  }
+
+  .vazio {
+    color: var(--suave);
+    text-align: center;
+    padding: 40px 10px;
+  }
+
+  /* Formulário de cadastro */
+  form { margin-bottom: 20px; }
+
+  input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--cartao);
+    color: var(--texto);
+    font-size: 1rem;
+  }
+
+  .principal {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--azul);
+    color: var(--cartao);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Botões pequenos: cancelar, editar e excluir */
+  .acao {
+    background: none;
+    border: 0;
+    color: var(--azul);
+    font-size: .9rem;
+    padding: 10px 4px;
+    cursor: pointer;
+  }
+
+  .acao.excluir { color: var(--vermelho); }
+
+  .erro {
+    color: var(--vermelho);
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+
+<!-- ==================== HTML (estrutura) ==================== -->
+<body>
+
+  <!-- TELA PRINCIPAL -->
+  <main class="tela" id="telaPrincipal">
+    <header>
+      <!-- TÍTULO DO APP - troque o texto abaixo -->
+      <h1>Meus Favoritos</h1>
+      <button class="btn-topo" id="btnMais" aria-label="Gerenciar favoritos">+</button>
+    </header>
+    <ul id="lista"></ul>
+    <p class="vazio" id="vazio">Toque no + para cadastrar seu primeiro site.</p>
+  </main>
+
+  <!-- PAINEL DO + (cadastrar, editar, excluir e arrastar) -->
+  <section class="tela" id="painel" hidden>
+    <header>
+      <h2>Gerenciar</h2>
+      <button class="btn-topo" id="btnFechar" aria-label="Fechar">×</button>
+    </header>
+
+    <form id="formulario">
+      <input id="campoNome" placeholder="Nome do site" required>
+      <input id="campoUrl" placeholder="Endereço (URL)" inputmode="url" autocapitalize="off" required>
+      <p class="erro" id="erro" hidden></p>
+      <button class="principal" id="btnSalvar" type="submit">Cadastrar</button>
+      <button class="acao" id="btnCancelar" type="button" hidden>Cancelar edição</button>
+    </form>
+
+    <ul id="listaEditar"></ul>
+  </section>
+
+<!-- ==================== SCRIPT (funcionamento) ==================== -->
+<script>
+  // Nome usado para guardar os favoritos no aparelho.
+  // Não mude nas próximas versões, para não perder a lista.
+  const CHAVE = "meusFavoritos";
+
+  // Atalho para pegar um elemento pelo id
+  const $ = (id) => document.getElementById(id);
+
+  // Lista de favoritos e qual está sendo editado (null = nenhum)
+  let sites = [];
+  let editando = null;
+
+  // Lê os favoritos salvos
+  try {
+    sites = JSON.parse(localStorage.getItem(CHAVE)) || [];
+  } catch (e) {
+    sites = [];
+  }
+
+  // Salva os favoritos no aparelho
+  function salvar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(sites));
+    } catch (e) {
+      mostrarErro("Não foi possível salvar neste aparelho.");
+    }
+  }
+
+  function mostrarErro(texto) {
+    $("erro").textContent = texto;
+    $("erro").hidden = !texto;
+  }
+
+  // Completa o https:// e confere se o endereço é válido
+  function arrumarUrl(texto) {
+    let url = texto.trim();
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    try {
+      const u = new URL(url);
+      return u.hostname.includes(".") ? u.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Cria um elemento com classe e texto
+  function criar(tag, classe, texto) {
+    const el = document.createElement(tag);
+    el.className = classe;
+    el.textContent = texto;
+    return el;
+  }
+
+  // Desenha as duas listas (tela principal e painel)
+  function desenhar() {
+    $("lista").textContent = "";
+    $("listaEditar").textContent = "";
+    $("vazio").hidden = sites.length > 0;
+
+    sites.forEach((site, i) => {
+      // --- Item da tela principal: número e nome ---
+      const item = document.createElement("li");
+      const link = criar("a", "nome", site.nome);
+      link.href = site.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      item.append(criar("span", "numero", i + 1), link);
+      $("lista").append(item);
+
+      // --- Item do painel: arrastar, número, nome, editar, excluir ---
+      const linha = document.createElement("li");
+      linha.site = site;
+
+      const pegador = criar("span", "arrastar", "≡");
+      pegador.addEventListener("pointerdown", (e) => comecarArraste(e, linha, pegador));
+
+      const btnEditar = criar("button", "acao", "Editar");
+      btnEditar.onclick = () => {
+        editando = site;
+        $("campoNome").value = site.nome;
+        $("campoUrl").value = site.url;
+        $("btnSalvar").textContent = "Salvar alteração";
+        $("btnCancelar").hidden = false;
+        scrollTo(0, 0);
+      };
+
+      // Excluir pede um segundo toque para confirmar
+      const btnExcluir = criar("button", "acao excluir", "Excluir");
+      btnExcluir.onclick = () => {
+        if (btnExcluir.textContent === "Excluir") {
+          btnExcluir.textContent = "Confirmar?";
+          setTimeout(() => (btnExcluir.textContent = "Excluir"), 3000);
+          return;
+        }
+        sites.splice(sites.indexOf(site), 1);
+        if (editando === site) limparFormulario();
+        salvar();
+        desenhar();
+      };
+
+      linha.append(pegador, criar("span", "numero", i + 1),
+                   criar("span", "nome", site.nome), btnEditar, btnExcluir);
+      $("listaEditar").append(linha);
+    });
+  }
+
+  // ---------- ARRASTAR PARA REORGANIZAR ----------
+  function comecarArraste(e, linha, pegador) {
+    e.preventDefault();
+    const lista = $("listaEditar");
+    linha.classList.add("movendo");
+
+    // Enquanto o dedo se move, troca a linha de lugar
+    function mover(ev) {
+      const outras = [...lista.children].filter((li) => li !== linha);
+      const proxima = outras.find((li) => {
+        const r = li.getBoundingClientRect();
+        return ev.clientY < r.top + r.height / 2;
+      });
+      lista.insertBefore(linha, proxima || null);
+
+      // Rola a tela quando chega perto das bordas
+      if (ev.clientY < 60) scrollBy(0, -10);
+      if (ev.clientY > innerHeight - 60) scrollBy(0, 10);
+    }
+
+    // Ao soltar, grava a nova ordem e renumera
+    function soltar() {
+      removeEventListener("pointermove", mover);
+      removeEventListener("pointerup", soltar);
+      removeEventListener("pointercancel", soltar);
+      sites = [...lista.children].map((li) => li.site);
+      salvar();
+      desenhar();
+    }
+
+    addEventListener("pointermove", mover);
+    addEventListener("pointerup", soltar);
+    addEventListener("pointercancel", soltar);
+  }
+
+  // ---------- CADASTRAR E EDITAR ----------
+  function limparFormulario() {
+    editando = null;
+    $("formulario").reset();
+    $("btnSalvar").textContent = "Cadastrar";
+    $("btnCancelar").hidden = true;
+    mostrarErro("");
+  }
+
+  $("formulario").onsubmit = (e) => {
+    e.preventDefault();
+    const nome = $("campoNome").value.trim();
+    const url = arrumarUrl($("campoUrl").value);
+
+    if (!nome) return mostrarErro("Digite o nome do site.");
+    if (!url) return mostrarErro("Endereço inválido. Ex.: google.com");
+
+    if (editando) {
+      editando.nome = nome;
+      editando.url = url;
+    } else {
+      sites.push({ nome, url });
+    }
+    limparFormulario();
+    salvar();
+    desenhar();
+  };
+
+  $("btnCancelar").onclick = limparFormulario;
+
+  // ---------- ABRIR E FECHAR O PAINEL ----------
+  function abrirPainel(abrir) {
+    $("painel").hidden = !abrir;
+    $("telaPrincipal").hidden = abrir;
+    limparFormulario();
+    scrollTo(0, 0);
+  }
+
+  $("btnMais").onclick = () => abrirPainel(true);
+  $("btnFechar").onclick = () => abrirPainel(false);
+
+  // Mostra a lista ao abrir o app
+  desenhar();
+</script>
+</body>
+</html>
