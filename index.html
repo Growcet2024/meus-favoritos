@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEUS FAVORITOS - Versão 2 -->
+<!-- MEUS FAVORITOS - Versão 3 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -85,8 +85,9 @@
     gap: 10px;
     background: var(--cartao);
     border-bottom: 1px solid var(--borda);
-    min-height: 56px;
-    padding: 6px 4px;
+    /* ALTURA DE CADA REGISTRO - diminua para caber mais na tela */
+    min-height: 34px;
+    padding: 0 4px;
   }
 
   .numero {
@@ -102,15 +103,15 @@
     overflow-wrap: anywhere;
     color: var(--texto);
     text-decoration: none;
-    padding: 10px 0;
-    font-size: 1.05rem;
+    padding: 6px 0;
+    font-size: 1rem;
   }
 
   /* Ícone de arrastar */
   .arrastar {
     color: var(--suave);
-    font-size: 1.5rem;
-    padding: 8px;
+    font-size: 1.2rem;
+    padding: 4px 8px;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -159,7 +160,7 @@
     border: 0;
     color: var(--azul);
     font-size: .9rem;
-    padding: 10px 4px;
+    padding: 6px 4px;
     cursor: pointer;
   }
 
@@ -242,8 +243,16 @@
   // Não mude nas próximas versões, para não perder a lista.
   const CHAVE = "meusFavoritos";
 
-  // NOME DO ARQUIVO DE BACKUP - troque o nome abaixo
-  const ARQUIVO_BACKUP = "data_Meus_favoritos_backup.json";
+  // NOME DO ARQUIVO DE BACKUP (a data entra na frente) - troque o texto abaixo
+  const ARQUIVO_BACKUP = "Meus_favoritos_backup.json";
+
+  // Data de hoje no formato dia-mês-ano com 2 dígitos (ex.: 22-12-26)
+  function dataDeHoje() {
+    const h = new Date();
+    const dois = (n) => String(n).padStart(2, "0");
+    return dois(h.getDate()) + "-" + dois(h.getMonth() + 1) + "-" +
+           dois(h.getFullYear() % 100);
+  }
 
   // Atalho para pegar um elemento pelo id
   const $ = (id) => document.getElementById(id);
@@ -429,7 +438,7 @@
                            { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(dados);
-    link.download = ARQUIVO_BACKUP;
+    link.download = dataDeHoje() + "_" + ARQUIVO_BACKUP;
     document.body.append(link);
     link.click();
     link.remove();
