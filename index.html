@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEUS FAVORITOS - Versão 3 -->
+<!-- MEUS FAVORITOS - Versão 4 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -228,6 +228,11 @@
 
     <ul id="listaEditar"></ul>
 
+    <!-- COPIAR: gera as linhas para colar em LISTA_FIXA, no código -->
+    <div class="backup">
+      <button type="button" id="btnCopiar">Copiar lista</button>
+    </div>
+
     <!-- BACKUP: Exportar salva o arquivo, Importar traz a lista de volta -->
     <div class="backup">
       <button type="button" id="btnExportar">Exportar</button>
@@ -254,6 +259,14 @@
            dois(h.getFullYear() % 100);
   }
 
+  // SUA LISTA FIXA: toque em "Copiar lista" no + e cole as linhas
+  // no espaço abaixo, apagando as linhas que já estiverem entre [ e ].
+  // Ela aparece quando o aparelho não tem nada salvo.
+  const LISTA_FIXA = [
+    // COLE SUA LISTA AQUI (na linha de baixo)
+
+  ];
+
   // Atalho para pegar um elemento pelo id
   const $ = (id) => document.getElementById(id);
 
@@ -262,10 +275,12 @@
   let editando = null;
 
   // Lê os favoritos salvos
+  // Se não houver nada salvo, usa a lista fixa do código
   try {
-    sites = JSON.parse(localStorage.getItem(CHAVE)) || [];
+    sites = JSON.parse(localStorage.getItem(CHAVE)) ||
+            LISTA_FIXA.map((s) => ({ ...s }));
   } catch (e) {
-    sites = [];
+    sites = LISTA_FIXA.map((s) => ({ ...s }));
   }
 
   // Salva os favoritos no aparelho
@@ -431,6 +446,32 @@
 
   $("btnMais").onclick = () => abrirPainel(true);
   $("btnFechar").onclick = () => abrirPainel(false);
+
+  // ---------- COPIAR LISTA (para colar no código) ----------
+  $("btnCopiar").onclick = async () => {
+    // Uma linha por site, na ordem atual
+    const texto = sites.map((s) => {
+      const nome = JSON.stringify(s.nome).replace(/</g, "\\u003c");
+      const url = JSON.stringify(s.url).replace(/</g, "\\u003c");
+      return "    { nome: " + nome + ", url: " + url + " },";
+    }).join("\n");
+
+    let copiou = true;
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch (e) {
+      // Outro jeito de copiar, para navegadores que bloqueiam o primeiro
+      const caixa = document.createElement("textarea");
+      caixa.value = texto;
+      document.body.append(caixa);
+      caixa.select();
+      copiou = document.execCommand("copy");
+      caixa.remove();
+    }
+    $("aviso").textContent = copiou
+      ? "Lista copiada. Agora cole no código."
+      : "Não foi possível copiar neste navegador.";
+  };
 
   // ---------- EXPORTAR (salvar o backup) ----------
   $("btnExportar").onclick = () => {
