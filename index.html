@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEUS FAVORITOS - Versão 6 -->
+<!-- MEUS FAVORITOS - Versão 7 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -231,6 +231,7 @@
     <!-- COPIAR: gera as linhas para colar em LISTA_FIXA, no código -->
     <div class="backup">
       <button type="button" id="btnCopiar">Copiar lista</button>
+      <button type="button" id="btnCompartilharLista">Compartilhar lista</button>
     </div>
 
     <!-- BACKUP: Exportar salva o arquivo, Importar traz a lista de volta -->
@@ -269,19 +270,20 @@
     // ▼▼▼▼▼▼▼▼▼▼ COLE SUA LISTA ABAIXO DESTA LINHA ▼▼▼▼▼▼▼▼▼▼
 
 
+    // Lista copiada em 23-12-26 às 22:28
     { nome: "Converte-imagem", url: "https://growcet2024.github.io/converte-imagem/" },
     { nome: "Te encontrei", url: "https://growcet2024.github.io/te-encomtrei/" },
     { nome: "Organizador pessoal", url: "https://growcet2024.github.io/organizador-pessoal/" },
     { nome: "Agenda Médica", url: "https://growcet2024.github.io/agenda-medica/" },
     { nome: "Controla Gastos", url: "https://growcet2024.github.io/controla-gastos/" },
     { nome: "Sempre Perto", url: "https://growcet2024.github.io/sempre-perto/" },
-
+    { nome: "Vida leve", url: "https://vida-leve-3a791.web.app/" },
 
 
 
     // ▲▲▲▲▲▲▲▲▲▲ FIM DA LISTA (cole acima desta linha) ▲▲▲▲▲▲▲▲▲▲
-
   ];
+
 
   // ÍCONE DE COMPARTILHAR (três pontos ligados) - troque o desenho abaixo
   const ICONE_COMPARTILHAR =
@@ -514,8 +516,8 @@
   $("btnMais").onclick = () => abrirPainel(true);
   $("btnFechar").onclick = () => abrirPainel(false);
 
-  // ---------- COPIAR LISTA (para colar no código) ----------
-  $("btnCopiar").onclick = async () => {
+  // ---------- TEXTO DA LISTA (usado para copiar e compartilhar) ----------
+  function textoDaLista() {
     // Uma linha por site, na ordem atual
     const texto = sites.map((s) => {
       const nome = JSON.stringify(s.nome).replace(/</g, "\\u003c");
@@ -529,10 +531,34 @@
                    { hour: "2-digit", minute: "2-digit" });
     const cabecalho = "    // Lista copiada em " + dataDeHoje() + " às " + hora;
 
-    const copiou = await copiar(cabecalho + "\n" + texto);
+    return cabecalho + "\n" + texto;
+  }
+
+  // ---------- COPIAR LISTA (para colar no código) ----------
+  $("btnCopiar").onclick = async () => {
+    const copiou = await copiar(textoDaLista());
     $("aviso").textContent = copiou
       ? "Lista copiada. Agora cole no código."
       : "Não foi possível copiar neste navegador.";
+  };
+
+  // ---------- COMPARTILHAR LISTA (ex.: do celular para o PC) ----------
+  $("btnCompartilharLista").onclick = async () => {
+    const texto = textoDaLista();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Meus Favoritos", text: texto });
+        return;
+      } catch (e) {
+        // A pessoa fechou a janela: não faz mais nada
+        if (e.name === "AbortError") return;
+      }
+    }
+    // Sem a janela de compartilhar: copia o texto
+    const copiou = await copiar(texto);
+    $("aviso").textContent = copiou
+      ? "Não deu para compartilhar. A lista foi copiada."
+      : "Não foi possível compartilhar neste navegador.";
   };
 
   // ---------- EXPORTAR (salvar o backup) ----------
