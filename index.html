@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEUS FAVORITOS - Versão 7 -->
+<!-- MEUS FAVORITOS - Versão 9 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -34,22 +34,11 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-  /* CONTÊINER (caixa branca no centro) */
   .tela {
-    /* LARGURA MÁXIMA DA CAIXA - troque o número abaixo */
-    max-width: 520px;
-    margin: 32px auto;
-    padding: 24px 20px;
-    background: var(--cartao);
-    /* CANTOS ARREDONDADOS - troque o número abaixo */
-    border-radius: 20px;
-    /* SOMBRA DA CAIXA - troque os valores abaixo */
-    box-shadow: 0 10px 30px rgba(31, 41, 55, .10);
-  }
-
-  /* Em telas pequenas, deixa uma margem nas laterais */
-  @media (max-width: 560px) {
-    .tela { margin: 12px; }
+    /* LARGURA DAS LINHAS NO PC - aumente ou diminua o número abaixo */
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 8px;
   }
 
   /* Linha do título com o botão à direita */
@@ -86,7 +75,7 @@
     background: var(--cartao);
     border-bottom: 1px solid var(--borda);
     /* ALTURA DE CADA REGISTRO - diminua para caber mais na tela */
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 4px;
   }
 
@@ -107,11 +96,9 @@
     font-size: 1rem;
   }
 
-  /* Ícone de arrastar */
-  .arrastar {
-    color: var(--suave);
-    font-size: 1.2rem;
-    padding: 4px 8px;
+  /* Número usado para arrastar (dentro do +) */
+  .numero.pegador {
+    padding: 6px 4px;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -231,7 +218,7 @@
     <!-- COPIAR: gera as linhas para colar em LISTA_FIXA, no código -->
     <div class="backup">
       <button type="button" id="btnCopiar">Copiar lista</button>
-      <button type="button" id="btnCompartilharLista">Compartilhar lista</button>
+      <button type="button" id="btnBaixarLista">Baixar lista</button>
     </div>
 
     <!-- BACKUP: Exportar salva o arquivo, Importar traz a lista de volta -->
@@ -270,7 +257,9 @@
     // ▼▼▼▼▼▼▼▼▼▼ COLE SUA LISTA ABAIXO DESTA LINHA ▼▼▼▼▼▼▼▼▼▼
 
 
-    // Lista copiada em 23-12-26 às 22:28
+
+
+    // Lista copiada em 26-12-26 às 10:31
     { nome: "Converte-imagem", url: "https://growcet2024.github.io/converte-imagem/" },
     { nome: "Te encontrei", url: "https://growcet2024.github.io/te-encomtrei/" },
     { nome: "Organizador pessoal", url: "https://growcet2024.github.io/organizador-pessoal/" },
@@ -281,9 +270,13 @@
 
 
 
-    // ▲▲▲▲▲▲▲▲▲▲ FIM DA LISTA (cole acima desta linha) ▲▲▲▲▲▲▲▲▲▲
-  ];
 
+
+
+    // ▲▲▲▲▲▲▲▲▲▲ FIM DA LISTA (cole acima desta linha) ▲▲▲▲▲▲▲▲▲▲
+
+
+  ];
 
   // ÍCONE DE COMPARTILHAR (três pontos ligados) - troque o desenho abaixo
   const ICONE_COMPARTILHAR =
@@ -361,7 +354,9 @@
       const linha = document.createElement("li");
       linha.site = site;
 
-      const pegador = criar("span", "arrastar", "≡");
+      // Segure no número para arrastar
+      const pegador = criar("span", "numero pegador", i + 1);
+      pegador.title = "Segure e arraste";
       pegador.addEventListener("pointerdown", (e) => comecarArraste(e, linha, pegador));
 
       const btnEditar = criar("button", "acao", "✏️");
@@ -398,7 +393,7 @@
       btnEnviar.setAttribute("aria-label", "Compartilhar");
       btnEnviar.onclick = () => compartilhar(site, btnEnviar);
 
-      linha.append(pegador, criar("span", "numero", i + 1),
+      linha.append(pegador,
                    criar("span", "nome", site.nome), btnEnviar, btnEditar, btnExcluir);
       $("listaEditar").append(linha);
     });
@@ -542,23 +537,18 @@
       : "Não foi possível copiar neste navegador.";
   };
 
-  // ---------- COMPARTILHAR LISTA (ex.: do celular para o PC) ----------
-  $("btnCompartilharLista").onclick = async () => {
-    const texto = textoDaLista();
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Meus Favoritos", text: texto });
-        return;
-      } catch (e) {
-        // A pessoa fechou a janela: não faz mais nada
-        if (e.name === "AbortError") return;
-      }
-    }
-    // Sem a janela de compartilhar: copia o texto
-    const copiou = await copiar(texto);
-    $("aviso").textContent = copiou
-      ? "Não deu para compartilhar. A lista foi copiada."
-      : "Não foi possível compartilhar neste navegador.";
+  // ---------- BAIXAR LISTA (arquivo .txt para colar no código) ----------
+  $("btnBaixarLista").onclick = () => {
+    const dados = new Blob([textoDaLista()], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(dados);
+    // NOME DO ARQUIVO .txt (a data entra na frente) - troque o texto abaixo
+    link.download = dataDeHoje() + "_lista.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    $("aviso").textContent = "Lista enviada para download.";
   };
 
   // ---------- EXPORTAR (salvar o backup) ----------
